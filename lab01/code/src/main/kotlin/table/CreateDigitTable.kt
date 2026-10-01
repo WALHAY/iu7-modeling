@@ -1,3 +1,5 @@
+package table
+
 import java.io.File
 import java.security.SecureRandom
 

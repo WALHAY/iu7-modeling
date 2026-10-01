@@ -1,7 +1,7 @@
 # Таблица цифр
 
 В `random-digits.txt` записано 100 000 цифр. Файл один раз подготовлен
-стандартным `SecureRandom` (NativePRNG), код подготовки — `tools/CreateDigitTable.kt`.
+стандартным `SecureRandom` (NativePRNG), код подготовки — `src/main/kotlin/table/CreateDigitTable.kt`.
 Это своя заранее сохранённая таблица, не таблица RAND.
 При обычном запуске файл только читается, поэтому результат повторяется.
 

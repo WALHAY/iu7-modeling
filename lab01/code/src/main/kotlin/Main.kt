@@ -121,10 +121,11 @@ private fun manualMode() {
 
 private fun printHelp() {
     println("""
-        ./run.sh                 — меню
-        ./run.sh auto [N]        — автоматический режим, по умолчанию 10000 чисел
-        ./run.sh manual          — ручной ввод
-        ./run.sh examples        — две последовательности из задания
+        ./gradlew -q --console=plain run                         — меню
+        ./gradlew -q --console=plain run --args="auto [N]"       — автоматический режим
+        ./gradlew -q --console=plain run --args="manual"         — ручной ввод
+        ./gradlew -q --console=plain run --args="examples"       — примеры из задания
+        N — необязательное количество, по умолчанию 10000.
     """.trimIndent())
 }
 
