@@ -8,7 +8,6 @@ fun numberRange(digits: Int): IntRange = when (digits) {
     else -> throw IllegalArgumentException("Число разрядов должно быть от 1 до 3.")
 }
 
-// Просто читаем цифры из готового файла.
 class DigitTable(file: File, offset: Int = 0) {
     private val digits: String
     var position: Int = offset
@@ -33,7 +32,7 @@ class DigitTable(file: File, offset: Int = 0) {
             }
             var number = 0
             repeat(width) { number = number * 10 + (digits[position++] - '0') }
-            // Например, 03 не считаем двухразрядным числом.
+
             if (number in range) return number
         }
     }
@@ -45,7 +44,6 @@ fun generateTabularSequence(count: Int, digits: Int, table: DigitTable): IntArra
     return IntArray(count) { table.nextNumber(digits) }
 }
 
-// Стандартный генератор Java.
 fun generateAlgorithmicSequence(count: Int, digits: Int, random: Random): IntArray {
     require(count > 0) { "Количество чисел должно быть положительным." }
     val range = numberRange(digits)
