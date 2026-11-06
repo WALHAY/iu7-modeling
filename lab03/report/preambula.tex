@@ -1,0 +1,29 @@
+\documentclass[a4paper,12pt]{extreport}
+
+\usepackage[T2A]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage[english,russian]{babel}
+\usepackage{amsmath,amssymb}
+\usepackage{graphicx}
+\usepackage{tempora}
+\usepackage{titlesec,setspace,geometry,indentfirst}
+\usepackage[hidelinks]{hyperref}
+
+\geometry{left=30mm,right=10mm,top=20mm,bottom=20mm}
+\linespread{1.3}
+\setlength{\parindent}{1.25cm}
+\setlength{\parskip}{0pt}
+\setlength{\intextsep}{8pt plus 2pt minus 2pt}
+\AtBeginDocument{%
+  \setlength{\abovedisplayskip}{8pt plus 2pt minus 2pt}%
+  \setlength{\belowdisplayskip}{8pt plus 2pt minus 2pt}%
+  \setlength{\abovedisplayshortskip}{4pt plus 2pt}%
+  \setlength{\belowdisplayshortskip}{4pt plus 2pt minus 2pt}%
+}
+\titleformat{\section}[block]{\large\bfseries}{}{0pt}{}
+\titleformat{\subsection}[block]{\normalsize\bfseries}{}{0pt}{}
+\titlespacing*{\section}{\parindent}{10pt}{8pt}
+\titlespacing*{\subsection}{\parindent}{8pt}{4pt}
+\graphicspath{{images/}}
+\frenchspacing
+

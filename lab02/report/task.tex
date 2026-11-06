@@ -1,0 +1,41 @@
+\setstretch{1.0}
+\section*{Задание}
+Построить графики равномерного распределения и распределения Пуассона,
+исследовать влияние параметров. Для равномерной величины строятся плотность
+и функция распределения, для Пуассона~--- вероятности и функция распределения.
+
+\section*{Равномерное распределение}
+\noindent $X\sim U[a,b]$, $a<b$, $F_X(x)=P(X\leq x)$.
+\[
+\begin{gathered}
+ f_X(x)=\begin{cases}
+  \dfrac{1}{b-a},&a\leq x\leq b,\\[3pt]
+  0,&x\notin[a,b],
+ \end{cases}
+ \qquad
+ F_X(x)=\begin{cases}
+  0,&x<a,\\
+  \dfrac{x-a}{b-a},&a\leq x<b,\\[3pt]
+  1,&x\geq b.
+ \end{cases}
+\\[6pt]
+ \mathsf E X=\frac{a+b}{2},\qquad
+ \mathsf D X=\frac{(b-a)^2}{12}.
+\end{gathered}
+\]
+\graph{uniform.pdf}{Равномерное распределение при $a=0$, $b=2$}{fig:uniform}
+
+\section*{Распределение Пуассона}
+\noindent $\displaystyle
+ X\sim\operatorname{Pois}(\lambda),\quad \lambda>0,\quad
+ p_k=P(X=k)=e^{-\lambda}\frac{\lambda^k}{k!},\quad k=0,1,2,\ldots
+$
+\[
+ F_X(x)=\begin{cases}
+  0,&x<0,\\[2pt]
+  e^{-\lambda}\displaystyle\sum_{k=0}^{\lfloor x\rfloor}\frac{\lambda^k}{k!},&x\geq0,
+ \end{cases}
+ \qquad
+ \mathsf E X=\mathsf D X=\lambda.
+\]
+\graph{poisson.pdf}{Распределение Пуассона при $\lambda=4$}{fig:poisson}
