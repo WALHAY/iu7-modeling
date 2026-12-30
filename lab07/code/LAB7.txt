@@ -1,0 +1,131 @@
+* Time unit: 0.01 minute. All operators have uniform service times.
+* RunCase saves the final refusal percentage as X$REF_PCT.
+* GENERATE creates a source; SPLIT creates 300 client transactions.
+       GENERATE ,,,1
+       ASSIGN CLIENT_LEFT,300
+* Parameterized function in operand A keeps integer times and RNG stream 1.
+NEW    ADVANCE (Int(Uniform(1,800,1200+1)))
+       SPLIT 1,CLIENT
+       LOOP CLIENT_LEFT,NEW
+       TERMINATE
+* GATE NU selects a free facility; no waiting room before the operators.
+CLIENT SAVEVALUE ARRIVED+,1
+       TRANSFER ,PICK1
+PICK1  GATE NU OP1,PICK2
+       PRIORITY 1
+       SEIZE OP1
+       SAVEVALUE OP1_COUNT+,1
+       ADVANCE (Int(Uniform(2,1500,2500+1)))
+       RELEASE OP1
+       PRIORITY 2
+       TRANSFER ,PC1
+PICK2  GATE NU OP2,PICK3
+       PRIORITY 1
+       SEIZE OP2
+       SAVEVALUE OP2_COUNT+,1
+       ADVANCE (Int(Uniform(3,3000,5000+1)))
+       RELEASE OP2
+       PRIORITY 2
+       TRANSFER ,PC1
+PICK3  GATE NU OP3,REFUSE
+       PRIORITY 1
+       SEIZE OP3
+       SAVEVALUE OP3_COUNT+,1
+       ADVANCE (Int(Uniform(4,2000,6000+1)))
+       RELEASE OP3
+       PRIORITY 2
+       TRANSFER ,PC2
+REFUSE SAVEVALUE REFUSED+,1
+* Each departing client subtracts one from the START 300 counter.
+       TERMINATE 1
+* Q$LINE is current queue size; CAP limits waiting places, not the CPU.
+PC1    GATE U CPU1,START1
+WAIT1  TEST L Q$LINE1,X$CAP1,LOST1
+       QUEUE LINE1
+       SEIZE CPU1
+       DEPART LINE1
+       TRANSFER ,WORK1
+START1 SEIZE CPU1
+WORK1  ADVANCE 1500
+       RELEASE CPU1
+       SAVEVALUE DONE1+,1
+       TERMINATE 1
+LOST1  SAVEVALUE LOSS1+,1
+       TERMINATE 1
+PC2    GATE U CPU2,START2
+WAIT2  TEST L Q$LINE2,X$CAP2,LOST2
+       QUEUE LINE2
+       SEIZE CPU2
+       DEPART LINE2
+       TRANSFER ,WORK2
+START2 SEIZE CPU2
+WORK2  ADVANCE 3000
+       RELEASE CPU2
+       SAVEVALUE DONE2+,1
+       TERMINATE 1
+LOST2  SAVEVALUE LOSS2+,1
+       TERMINATE 1
+
+PROCEDURE Metric(FieldName,FieldValue)
+BEGIN
+Write(1,FieldName);
+Write(1,FieldValue);
+END;
+PROCEDURE ExportResult(FileName)
+BEGIN
+Open(1,FileName);
+Metric("arrived",X$ARRIVED);
+Metric("refused",X$REFUSED);
+Metric("done1",X$DONE1);
+Metric("done2",X$DONE2);
+Metric("loss1",X$LOSS1);
+Metric("loss2",X$LOSS2);
+Metric("op1_count",X$OP1_COUNT);
+Metric("op2_count",X$OP2_COUNT);
+Metric("op3_count",X$OP3_COUNT);
+Metric("end_time",AC1);
+Metric("termination_left",TG1);
+Metric("seed",X$CHECK_SEED);
+Metric("peak1",QM$LINE1);
+Metric("peak2",QM$LINE2);
+Metric("capacity1",X$CAP1);
+Metric("capacity2",X$CAP2);
+Close(1);
+END;
+PROCEDURE RunCase(RunSeed,CapOne,CapTwo,FileName)
+BEGIN
+TEMPORARY SeedText;
+DoCommand("CLEAR");
+SeedText=Catenate("RMULT ",RunSeed);
+SeedText=Catenate(SeedText,Catenate(",",RunSeed+10000));
+SeedText=Catenate(SeedText,Catenate(",",RunSeed+20000));
+SeedText=Catenate(SeedText,Catenate(",",RunSeed+30000));
+DoCommand(SeedText);
+DoCommand(Catenate("INITIAL X$CHECK_SEED,",RunSeed));
+DoCommand("INITIAL X$ARRIVED,0");
+DoCommand("INITIAL X$REFUSED,0");
+DoCommand("INITIAL X$DONE1,0");
+DoCommand("INITIAL X$DONE2,0");
+DoCommand("INITIAL X$LOSS1,0");
+DoCommand("INITIAL X$LOSS2,0");
+DoCommand("INITIAL X$OP1_COUNT,0");
+DoCommand("INITIAL X$OP2_COUNT,0");
+DoCommand("INITIAL X$OP3_COUNT,0");
+DoCommand(Catenate("INITIAL X$CAP1,",CapOne));
+DoCommand(Catenate("INITIAL X$CAP2,",CapTwo));
+DoCommand("START 300,NP");
+DoCommand(Catenate("INITIAL X$REF_PCT,",100#X$REFUSED/X$ARRIVED));
+ExportResult(FileName);
+END;
+EXPERIMENT RunModel()
+BEGIN
+TEMPORARY PeakOne,PeakTwo,ChosenSeed;
+PeakOne=0;
+ChosenSeed=10000;
+RunCase(10000,300,300,"baseline.txt");
+PeakOne=QM$LINE1;
+PeakTwo=QM$LINE2;
+RunCase(ChosenSeed,PeakOne,PeakTwo,"replay.txt");
+DoCommand("REPORT");
+END;
+CONDUCT RunModel()

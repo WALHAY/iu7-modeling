@@ -1,0 +1,10 @@
+{
+  "ARRIVAL_A": 1,
+  "ARRIVAL_B": 5,
+  "POISSON_LAMBDA": 2,
+  "RETURN_P": 0.3,
+  "HORIZON": 1000,
+  "CAP": 20,
+  "REPEATS": 500,
+  "SEED": 1
+}

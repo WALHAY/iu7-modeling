@@ -1,0 +1,37 @@
+* Time unit: minute. CAP=0 means unlimited waiting room.
+* Interval modifier: mean=(a+b)/2, half-range=(b-a)/2.
+       GENERATE ((ARRIVAL_A+ARRIVAL_B)/2),((ARRIVAL_B-ARRIVAL_A)/2)
+* MARK and M1 measure waiting; SERVER is a single-channel facility.
+REQUEST SAVEVALUE ARRIVED+,1
+       MARK
+       GATE NU SERVER,WAITING
+       SEIZE SERVER
+       TRANSFER ,SERVICE
+WAITING TEST NE X$CAP,0,QJOIN
+       TEST L Q$LINE,X$CAP,DROPMSG
+QJOIN  QUEUE LINE
+ACQUIRE SEIZE SERVER
+       DEPART LINE
+* Poisson service duration is a nonnegative integer, including zero.
+SERVICE SAVEVALUE STARTED+,1
+       SAVEVALUE WAIT_SUM+,M1
+       ADVANCE (Poisson(2,POISSON_LAMBDA))
+       SAVEVALUE PROCESSED+,1
+       TEST L RN3,(1000#RETURN_P),FINISHED
+       SAVEVALUE RETURNED+,1
+       MARK
+       TEST NE Q$LINE,0,SERVICE
+RECAP  TEST NE X$CAP,0,REJOIN
+       TEST L Q$LINE,X$CAP,RETLOST
+REJOIN QUEUE LINE
+       RELEASE SERVER
+       BUFFER
+       TRANSFER ,ACQUIRE
+RETLOST SAVEVALUE LOST+,1
+FINISHED RELEASE SERVER
+       TERMINATE
+DROPMSG SAVEVALUE LOST+,1
+       TERMINATE
+* A timer transaction ends START 1 at the modeling horizon.
+       GENERATE HORIZON,,,,-127
+       TERMINATE 1

@@ -1,0 +1,67 @@
+* Time unit: 0.01 minute. All operators have uniform service times.
+* RunCase saves the final refusal percentage as X$REF_PCT.
+* GENERATE creates a source; SPLIT creates CLIENTS client transactions.
+       GENERATE ,,,1
+       ASSIGN CLIENT_LEFT,CLIENTS
+* Parameterized function in operand A keeps integer times and RNG stream 1.
+NEW    ADVANCE (Int(Uniform(1,ARRIVAL_MIN,ARRIVAL_MAX+1)))
+       SPLIT 1,CLIENT
+       LOOP CLIENT_LEFT,NEW
+       TERMINATE
+* GATE NU selects a free facility; no waiting room before the operators.
+CLIENT SAVEVALUE ARRIVED+,1
+       TRANSFER ,FIRST_OPERATOR
+PICK1  GATE NU OP1,NEXT_OPERATOR1
+       PRIORITY 1
+       SEIZE OP1
+       SAVEVALUE OP1_COUNT+,1
+       ADVANCE (Int(Uniform(2,OP1_MIN,OP1_MAX+1)))
+       RELEASE OP1
+       PRIORITY 2
+       TRANSFER ,PC1
+PICK2  GATE NU OP2,NEXT_OPERATOR2
+       PRIORITY 1
+       SEIZE OP2
+       SAVEVALUE OP2_COUNT+,1
+       ADVANCE (Int(Uniform(3,OP2_MIN,OP2_MAX+1)))
+       RELEASE OP2
+       PRIORITY 2
+       TRANSFER ,PC1
+PICK3  GATE NU OP3,NEXT_OPERATOR3
+       PRIORITY 1
+       SEIZE OP3
+       SAVEVALUE OP3_COUNT+,1
+       ADVANCE (Int(Uniform(4,OP3_MIN,OP3_MAX+1)))
+       RELEASE OP3
+       PRIORITY 2
+       TRANSFER ,PC2
+REFUSE SAVEVALUE REFUSED+,1
+* Each departing client subtracts one from the START CLIENTS counter.
+       TERMINATE 1
+* Q$LINE is current queue size; CAP limits waiting places, not the CPU.
+PC1    GATE U CPU1,START1
+WAIT1  TEST L Q$LINE1,X$CAP1,LOST1
+       QUEUE LINE1
+       SEIZE CPU1
+       DEPART LINE1
+       TRANSFER ,WORK1
+START1 SEIZE CPU1
+WORK1  ADVANCE CPU1_TIME
+       RELEASE CPU1
+       SAVEVALUE DONE1+,1
+       TERMINATE 1
+LOST1  SAVEVALUE LOSS1+,1
+       TERMINATE 1
+PC2    GATE U CPU2,START2
+WAIT2  TEST L Q$LINE2,X$CAP2,LOST2
+       QUEUE LINE2
+       SEIZE CPU2
+       DEPART LINE2
+       TRANSFER ,WORK2
+START2 SEIZE CPU2
+WORK2  ADVANCE CPU2_TIME
+       RELEASE CPU2
+       SAVEVALUE DONE2+,1
+       TERMINATE 1
+LOST2  SAVEVALUE LOSS2+,1
+       TERMINATE 1

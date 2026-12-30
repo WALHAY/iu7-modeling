@@ -1,0 +1,33 @@
+\documentclass[a4paper,12pt]{extreport}
+
+\usepackage[T2A]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage[english,russian]{babel}
+\usepackage{amsmath,amssymb}
+\usepackage{graphicx,float,caption,tabularx}
+\usepackage{tempora}
+\usepackage{titlesec,setspace,geometry,indentfirst}
+\usepackage[hidelinks]{hyperref}
+
+\geometry{left=30mm,right=15mm,top=20mm,bottom=20mm}
+\onehalfspacing
+\pagestyle{plain}
+\setlength{\parindent}{1.25cm}
+\setlength{\parskip}{0pt}
+\setlength{\intextsep}{8pt plus 2pt minus 2pt}
+\AtBeginDocument{%
+  \setlength{\abovedisplayskip}{\baselineskip}%
+  \setlength{\belowdisplayskip}{\baselineskip}%
+  \setlength{\abovedisplayshortskip}{\baselineskip}%
+  \setlength{\belowdisplayshortskip}{\baselineskip}%
+}
+\renewcommand{\theequation}{\arabic{equation}}
+\renewcommand{\thetable}{\arabic{table}}
+\titleformat{\section}[block]{\normalsize\bfseries}{}{0pt}{}
+\titlespacing*{\section}{\parindent}{8pt}{4pt}
+\DeclareCaptionLabelSeparator{dash}{~---~}
+\DeclareCaptionFont{tablefont}{\fontsize{12}{14.4}\selectfont}
+\captionsetup[table]{position=top,labelsep=dash,font=tablefont,
+  justification=raggedright,singlelinecheck=false,skip=6pt}
+\graphicspath{{images/}}
+\frenchspacing

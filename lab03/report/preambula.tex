@@ -4,26 +4,31 @@
 \usepackage[utf8]{inputenc}
 \usepackage[english,russian]{babel}
 \usepackage{amsmath,amssymb}
-\usepackage{graphicx}
+\usepackage{graphicx,float,caption,tabularx}
 \usepackage{tempora}
 \usepackage{titlesec,setspace,geometry,indentfirst}
 \usepackage[hidelinks]{hyperref}
 
-\geometry{left=30mm,right=10mm,top=20mm,bottom=20mm}
-\linespread{1.3}
+\geometry{left=30mm,right=15mm,top=20mm,bottom=20mm}
+\onehalfspacing
+\pagestyle{plain}
 \setlength{\parindent}{1.25cm}
 \setlength{\parskip}{0pt}
 \setlength{\intextsep}{8pt plus 2pt minus 2pt}
 \AtBeginDocument{%
-  \setlength{\abovedisplayskip}{8pt plus 2pt minus 2pt}%
-  \setlength{\belowdisplayskip}{8pt plus 2pt minus 2pt}%
-  \setlength{\abovedisplayshortskip}{4pt plus 2pt}%
-  \setlength{\belowdisplayshortskip}{4pt plus 2pt minus 2pt}%
+  \setlength{\abovedisplayskip}{\baselineskip}%
+  \setlength{\belowdisplayskip}{\baselineskip}%
+  \setlength{\abovedisplayshortskip}{\baselineskip}%
+  \setlength{\belowdisplayshortskip}{\baselineskip}%
 }
-\titleformat{\section}[block]{\large\bfseries}{}{0pt}{}
-\titleformat{\subsection}[block]{\normalsize\bfseries}{}{0pt}{}
-\titlespacing*{\section}{\parindent}{10pt}{8pt}
-\titlespacing*{\subsection}{\parindent}{8pt}{4pt}
+\renewcommand{\theequation}{\arabic{equation}}
+\renewcommand{\thetable}{\arabic{table}}
+\titleformat{\section}[block]{\normalsize\bfseries}{}{0pt}{}
+\titlespacing*{\section}{\parindent}{8pt}{4pt}
+\DeclareCaptionLabelSeparator{dash}{~---~}
+\DeclareCaptionFont{tablefont}{\fontsize{12}{14.4}\selectfont}
+\captionsetup[table]{position=top,labelsep=dash,font=tablefont,
+  justification=raggedright,singlelinecheck=false,skip=6pt}
 \graphicspath{{images/}}
 \frenchspacing
 

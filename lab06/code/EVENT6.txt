@@ -1,0 +1,106 @@
+* Time unit: minute. CAP=0 means unlimited waiting room.
+* Interval modifier: mean=(a+b)/2, half-range=(b-a)/2.
+       GENERATE ((1+5)/2),((5-1)/2)
+* MARK and M1 measure waiting; SERVER is a single-channel facility.
+REQUEST SAVEVALUE ARRIVED+,1
+       MARK
+       GATE NU SERVER,WAITING
+       SEIZE SERVER
+       TRANSFER ,SERVICE
+WAITING TEST NE X$CAP,0,QJOIN
+       TEST L Q$LINE,X$CAP,DROPMSG
+QJOIN  QUEUE LINE
+ACQUIRE SEIZE SERVER
+       DEPART LINE
+* Poisson service duration is a nonnegative integer, including zero.
+SERVICE SAVEVALUE STARTED+,1
+       SAVEVALUE WAIT_SUM+,M1
+       ADVANCE (Poisson(2,2))
+       SAVEVALUE PROCESSED+,1
+       TEST L RN3,(1000#0.3),FINISHED
+       SAVEVALUE RETURNED+,1
+       MARK
+       TEST NE Q$LINE,0,SERVICE
+RECAP  TEST NE X$CAP,0,REJOIN
+       TEST L Q$LINE,X$CAP,RETLOST
+REJOIN QUEUE LINE
+       RELEASE SERVER
+       BUFFER
+       TRANSFER ,ACQUIRE
+RETLOST SAVEVALUE LOST+,1
+FINISHED RELEASE SERVER
+       TERMINATE
+DROPMSG SAVEVALUE LOST+,1
+       TERMINATE
+* A timer transaction ends START 1 at the modeling horizon.
+       GENERATE 1000,,,,-127
+       TERMINATE 1
+
+PROCEDURE Metric(FieldName,FieldValue)
+BEGIN
+Write(1,FieldName);
+Write(1,FieldValue);
+END;
+PROCEDURE ExportResult(FileName)
+BEGIN
+Open(1,FileName);
+Metric("arrived",X$ARRIVED);
+Metric("processed",X$PROCESSED);
+Metric("returned",X$RETURNED);
+Metric("lost",X$LOST);
+Metric("started",X$STARTED);
+Metric("wait_sum",X$WAIT_SUM);
+Metric("peak",QM$LINE);
+Metric("busy_time",X$BUSY_TIME);
+Metric("internal_overflow",X$INTERNAL_OVERFLOW);
+Metric("end_time",AC1);
+Metric("termination_left",TG1);
+Metric("seed",X$CHECK_SEED);
+Metric("utilization",FR$SERVER);
+Metric("capacity",X$CAP);
+Close(1);
+END;
+PROCEDURE RunCase(RunSeed,Capacity,FileName)
+BEGIN
+TEMPORARY SeedText;
+SeedText=Catenate("RMULT ",RunSeed);
+SeedText=Catenate(SeedText,Catenate(",",RunSeed+10000));
+SeedText=Catenate(SeedText,Catenate(",",RunSeed+20000));
+SeedText=Catenate(SeedText,Catenate(",",RunSeed+30000));
+DoCommand(SeedText);
+DoCommand("CLEAR");
+DoCommand(Catenate("INITIAL X$CHECK_SEED,",RunSeed));
+DoCommand("INITIAL X$ARRIVED,0");
+DoCommand("INITIAL X$PROCESSED,0");
+DoCommand("INITIAL X$RETURNED,0");
+DoCommand("INITIAL X$LOST,0");
+DoCommand("INITIAL X$STARTED,0");
+DoCommand("INITIAL X$WAIT_SUM,0");
+DoCommand("INITIAL X$PEAK,0");
+DoCommand("INITIAL X$BUSY_TIME,0");
+DoCommand("INITIAL X$INTERNAL_OVERFLOW,0");
+DoCommand(Catenate("INITIAL X$CAP,",Capacity));
+DoCommand("START 1,NP");
+ExportResult(FileName);
+END;
+EXPERIMENT RunModel()
+BEGIN
+TEMPORARY PeakOne,ChosenSeed,RunIndex,RunSeed;
+PeakOne=0;
+ChosenSeed=100001;
+RunCase(1,20,"baseline.txt");
+RunIndex=1;
+WHILE (RunIndex<=500) DO BEGIN
+RunSeed=1+100000#RunIndex-1;
+RunSeed=RunSeed-2000000000#Int(RunSeed/2000000000)+1;
+RunCase(RunSeed,0,Catenate(Catenate("series",RunIndex),".txt"));
+IF (QM$LINE>PeakOne) THEN BEGIN
+PeakOne=QM$LINE;
+ChosenSeed=RunSeed;
+END;
+RunIndex=RunIndex+1;
+END;
+RunCase(ChosenSeed,PeakOne,"replay.txt");
+DoCommand("REPORT");
+END;
+CONDUCT RunModel()

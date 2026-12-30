@@ -1,0 +1,14 @@
+{
+  "CLIENTS": 300,
+  "ARRIVAL_MIN": 8,
+  "ARRIVAL_MAX": 12,
+  "OP2_MIN": 30,
+  "OP2_MAX": 50,
+  "OP3_MIN": 20,
+  "OP3_MAX": 60,
+  "CPU1_TIME": 15,
+  "CPU2_TIME": 30,
+  "SEED": 10000,
+  "OP1_MIN": 15,
+  "OP1_MAX": 25
+}

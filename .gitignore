@@ -1,0 +1,33 @@
+# macOS и IDE
+.DS_Store
+.idea/
+*.iml
+
+# Gradle
+.gradle/
+.kotlin/
+build/
+
+# Python
+.venv/
+venv/
+venv.backup-*/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.preview/
+
+# LaTeX
+*.aux
+*.log
+*.out
+*.synctex.gz
+*.fls
+*.fdb_latexmk
+
+# GPSS World
+**/gpss_world/runtime
+**/gpss_world/world-prefix
+**/gpss_world/runs/
+**/gpss_world/settings.json
+**/gpss_world/last-result.json
